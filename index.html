@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campeones del Mundo — Simulación Monte Carlo (Qatar 2022)</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+</head>
+<body>
+  <div class="flag-bar"></div>
+
+  <main class="container">
+    <header class="hero card">
+      <span class="badge">Trabajo de Simulación 2 · Lorenzo, Mariela</span>
+      <h1>⭐⭐⭐ Simulación de Monte Carlo · Qatar 2022 ⭐⭐⭐</h1>
+      <p class="subtitle">El Problema del Coleccionista de Cupones (<em>Coupon Collector's Problem</em>)</p>
+      <p class="joke">Primero, 🩵🤍🩵 🥇 <strong>ARGENTINA TRICAMPEÓN</strong> 🏆🩵🤍🩵 &nbsp;·&nbsp; Segundo: Francia jaja.</p>
+
+      <div class="hero-gallery">
+        <figure class="hero-figure">
+          <img
+            src="https://www.provincia23.com.ar/wp-content/uploads/2022/12/argentina01-scaled.jpg"
+            alt="Selección Argentina campeón del Mundial de Qatar 2022"
+          />
+          <figcaption>Selección Argentina · Campeón del Mundo 2022</figcaption>
+        </figure>
+        <figure class="hero-figure">
+          <img
+            src="https://http2.mlstatic.com/D_NQ_NP_954339-MLA53243766869_012023-O.webp"
+            alt="Álbum de figuritas del Mundial Qatar 2022 Panini"
+          />
+          <figcaption>Álbum Panini Qatar 2022 · 860 figuritas</figcaption>
+        </figure>
+      </div>
+    </header>
+
+    <!-- Panel de parámetros -->
+    <section class="card controls">
+      <div class="control-group">
+        <label for="semilla">Semilla (reproducibilidad)</label>
+        <input type="number" id="semilla" value="2022" />
+      </div>
+      <div class="control-group">
+        <label for="n-reps">Repeticiones (N)</label>
+        <select id="n-reps">
+          <option value="100">100 (versión simple)</option>
+          <option value="500">500</option>
+          <option value="1000" selected>1 000 (recomendado)</option>
+        </select>
+      </div>
+      <div class="control-group">
+        <label for="figus-total">Total de figuritas</label>
+        <input type="number" id="figus-total" value="860" min="10" max="1500" />
+      </div>
+      <div class="control-group">
+        <label for="figus-paquete">Figuritas por paquete</label>
+        <input type="number" id="figus-paquete" value="5" min="1" max="20" />
+      </div>
+      <button id="btn-run" class="btn-primary">🏆 Ejecutar simulación</button>
+    </section>
+
+    <p id="status-msg" class="status-msg"></p>
+
+    <!-- Métricas Monte Carlo -->
+    <section class="metrics-grid">
+      <article class="card metric">
+        <span class="metric-label">Esperanza Simulada (Promedio)</span>
+        <strong id="m-prom" class="metric-value">—</strong>
+      </article>
+      <article class="card metric">
+        <span class="metric-label">Esperanza Teórica Aproximada</span>
+        <strong id="m-teo" class="metric-value">—</strong>
+      </article>
+      <article class="card metric">
+        <span class="metric-label">Varianza Muestral</span>
+        <strong id="m-var" class="metric-value">—</strong>
+      </article>
+      <article class="card metric">
+        <span class="metric-label">IC 95% para la Media</span>
+        <strong id="m-ic" class="metric-value small-val">—</strong>
+      </article>
+      <article class="card metric">
+        <span class="metric-label">Mínimo / Máximo paquetes</span>
+        <strong id="m-minmax" class="metric-value small-val">—</strong>
+      </article>
+    </section>
+
+    <!-- Histograma Monte Carlo -->
+    <section class="card">
+      <h2>📊 Distribución de Paquetes Necesarios (Histograma Monte Carlo + KDE)</h2>
+      <div class="chart-wrapper">
+        <canvas id="histChart"></canvas>
+      </div>
+    </section>
+
+    <!-- Tabla de probabilidades simuladas y muestra -->
+    <section class="two-col">
+      <div class="card">
+        <h2>🎯 Tabla de Probabilidades Simuladas</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Evento (N = Paquetes Necesarios)</th>
+              <th>Probabilidad Simulada</th>
+            </tr>
+          </thead>
+          <tbody id="prob-events-body"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>📋 Detalle de Muestras (primeras 300)</h2>
+        <div class="table-scroll">
+          <table class="samples-table">
+            <tbody id="samples-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Distribución Uniforme -->
+    <section class="card">
+      <h2>🎯 Distribución Uniforme U(10, 20) — Modelo Continuo</h2>
+      <p class="section-note" id="uniform-summary"></p>
+      <div class="two-col">
+        <div class="chart-wrapper small">
+          <canvas id="uniformPdfChart"></canvas>
+        </div>
+        <div class="chart-wrapper small">
+          <canvas id="uniformCdfChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Homenaje a Messi: Distribuciones clásicas -->
+    <section class="card">
+      <h2>🇦🇷 Especial Figurita de Lio Messi (Figu N° 19)</h2>
+      <p class="section-note" id="messi-summary"></p>
+      <div class="metrics-grid compact" id="messi-cards"></div>
+      <div class="two-col mt">
+        <div class="chart-wrapper small"><canvas id="bernChart"></canvas></div>
+        <div class="chart-wrapper small"><canvas id="binomChart"></canvas></div>
+        <div class="chart-wrapper small"><canvas id="geomChart"></canvas></div>
+        <div class="chart-wrapper small"><canvas id="poissonChart"></canvas></div>
+      </div>
+    </section>
+
+    <!-- Código Python original -->
+    <section class="card">
+      <details>
+        <summary class="code-summary">🐍 Ver código Python principal (CampeonesDelMundo.ipynb)</summary>
+        <pre><code id="python-source"></code></pre>
+      </details>
+    </section>
+  </main>
+
+  <div class="flag-bar"></div>
+  <script src="app.js"></script>
+</body>
+</html>
